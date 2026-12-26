@@ -1,0 +1,48 @@
+name: paper-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How many minutes to paper trade"
+        default: "340"
+  schedule:
+    - cron: "5 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-test
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # Scheduled runs only happen when the repo is public (unlimited free minutes).
+    # On a private repo only a manual "Run workflow" starts a run.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -r requirements.txt pytest pandas
+      - name: Unit tests
+        run: python -m pytest -q
+      - name: Paper trade on live ticks
+        run: python -m ryze.live --minutes "${{ inputs.minutes || 340 }}"
+      - name: Build results page
+        if: always()
+        run: python -m ryze.summarize
+      - name: Save data
+        if: always()
+        run: |
+          git config user.name "ryze-paper-test"
+          git config user.email "ryze-paper-test@users.noreply.github.com"
+          git add data RESULTS.md
+          git diff --cached --quiet || git commit -m "paper-test data"
+          git pull --rebase origin main
+          git push origin HEAD:main

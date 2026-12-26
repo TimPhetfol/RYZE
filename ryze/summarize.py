@@ -1,0 +1,73 @@
+"""Read data/trades.csv and write RESULTS.md with an honest scoreboard.
+
+Usage: python -m ryze.summarize
+"""
+import csv
+import os
+from datetime import datetime, timezone
+
+from .stats import wilson, breakeven, trades_needed
+from .strategy import DESCRIPTIONS
+
+
+def _rows(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def verdict(n, lo, hi, be):
+    if n < 300:
+        return "Too early to say"
+    if lo > be:
+        return "Promising: confirm on fresh data before trusting"
+    if hi < be:
+        return "Below break-even: no edge"
+    return "Inconclusive: still within chance"
+
+
+def build(data_dir="data"):
+    trades = _rows(os.path.join(data_dir, "trades.csv"))
+    runs = _rows(os.path.join(data_dir, "runs.csv"))
+    hours = sum(max(0, int(r["end_epoch"]) - int(r["start_epoch"])) for r in runs) / 3600.0
+    ticks = sum(int(r["live_ticks"]) for r in runs)
+    voids = sum(1 for t in trades if t["result"] == "void")
+    lines = ["# RYZE paper-test results", "",
+             "Updated %s UTC. Paper trades on real V75 (1s) ticks. No real money." %
+             datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), "",
+             "Data: %d runs, %.1f hours, %d live ticks, %d voided trades (data gaps)." %
+             (len(runs), hours, ticks, voids), ""]
+    payouts = [float(t["payout"]) / float(t["stake"]) for t in trades if t["stake"] and float(t["stake"]) > 0]
+    ratio = sum(payouts) / len(payouts) if payouts else 0.66 / 0.35
+    be = 1.0 / ratio
+    lines += ["Break-even win rate at the payout used: **%.1f%%**." % (100 * be), "",
+              "| Variant | Rules | Trades | Wins | Win rate | 95% range | Result per trade | Total | Per hour | Verdict |",
+              "|---|---|---:|---:|---:|---|---:|---:|---:|---|"]
+    for v in sorted(DESCRIPTIONS):
+        t = [x for x in trades if x["variant"] == v and x["result"] != "void"]
+        n = len(t)
+        w = sum(1 for x in t if x["result"] == "win")
+        if n == 0:
+            lines.append("| %s | %s | 0 | 0 | | | | | | No data yet |" % (v, DESCRIPTIONS[v]))
+            continue
+        lo, hi = wilson(w, n)
+        total = sum(float(x["profit"]) for x in t)
+        lines.append("| %s | %s | %d | %d | %.1f%% | %.1f%% to %.1f%% | %+.4f | %+.2f | %.1f | %s |" % (
+            v, DESCRIPTIONS[v], n, w, 100.0 * w / n, 100 * lo, 100 * hi, total / n, total,
+            n / hours if hours else 0.0, verdict(n, lo, hi, be)))
+    lines += ["", "To confirm a true 56%% win rate against break-even you need roughly %d trades per variant." %
+              round(trades_needed(be, 0.56)),
+              "A variant only counts as promising when the whole 95%% range sits above break-even."]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    text = build()
+    with open("RESULTS.md", "w") as f:
+        f.write(text)
+    print(text)
+
+
+if __name__ == "__main__":
+    main()
