@@ -4,7 +4,7 @@ Paper trades the RYZEBOT rules on real Volatility 75 (1s) ticks, 24/7, without y
 No Deriv token, no account, no real money. Separate from BUFI.
 
 ## What it does
-- Reads live ticks for `1HZ75V` from Deriv's public data feed.
+- Reads live ticks for `1HZ75V` from Deriv's public data feed (`wss://api.derivws.com/trading/v1/options/ws/public`, with the old feed as a fallback).
 - Runs five rule sets side by side on the same ticks (see `ryze/strategy.py`):
   A cross only, B + trend, C + RSI (the current v05b rules), D + volatility filter, E + strong trend gap.
 - Settles each 5-tick Rise/Fall contract the way Deriv does: entry on the tick after the signal, exit 5 ticks later, a tie loses.

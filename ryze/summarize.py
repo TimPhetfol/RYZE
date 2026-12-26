@@ -58,7 +58,7 @@ def build(data_dir="data"):
             n / hours if hours else 0.0, verdict(n, lo, hi, be)))
     lines += ["", "To confirm a true 56%% win rate against break-even you need roughly %d trades per variant." %
               round(trades_needed(be, 0.56)),
-              "A variant only counts as promising when the whole 95%% range sits above break-even."]
+              "A variant only counts as promising when the whole 95% range sits above break-even."]
     return "\n".join(lines) + "\n"
 
 

@@ -13,7 +13,10 @@ from datetime import datetime, timezone
 
 from .papertrader import PaperTrader
 
-WS_URL = "wss://ws.derivws.com/websockets/v3?app_id={app_id}"
+WS_URLS = [
+    "wss://api.derivws.com/trading/v1/options/ws/public",   # current public data feed, no login
+    "wss://ws.derivws.com/websockets/v3?app_id={app_id}",    # legacy fallback
+]
 TRADE_FIELDS = ["run_id", "variant", "direction", "signal_epoch", "entry_epoch", "entry_price",
                 "exit_epoch", "exit_price", "result", "stake", "payout", "profit"]
 RUN_FIELDS = ["run_id", "start_epoch", "end_epoch", "live_ticks", "stake", "payout", "payout_source"]
@@ -56,12 +59,16 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
     signal.signal(signal.SIGTERM, _on_signal)
     signal.signal(signal.SIGINT, _on_signal)
     backoff = 1
+    attempt = 0
 
     try:
         while time.time() < deadline:
             ws = None
             try:
-                ws = websocket.create_connection(WS_URL.format(app_id=app_id), timeout=20)
+                url = WS_URLS[attempt % len(WS_URLS)].format(app_id=app_id)
+                attempt += 1
+                print("connecting:", url, flush=True)
+                ws = websocket.create_connection(url, timeout=20)
                 ws.send(json.dumps({"ticks_history": symbol, "end": "latest", "count": 5000,
                                     "style": "ticks", "subscribe": 1}))
                 ws.send(json.dumps({"proposal": 1, "amount": stake, "basis": "stake",
@@ -72,9 +79,10 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
                     msg = json.loads(ws.recv())
                     if msg.get("error"):
                         print("api error:", msg["error"].get("code"), msg["error"].get("message"), flush=True)
-                        if msg.get("msg_type") == "proposal":
-                            continue  # keep going with the configured payout
-                        raise RuntimeError(msg["error"].get("message", "api error"))
+                        if "ticks_history" in (msg.get("echo_req") or {}):
+                            # no history on this feed: fall back to a plain tick stream (slower warm-up)
+                            ws.send(json.dumps({"ticks": symbol, "subscribe": 1}))
+                        continue  # keep going; the 20 second read timeout reconnects if ticks stop
                     kind = msg.get("msg_type")
                     if kind == "history":
                         h = msg["history"]
@@ -116,6 +124,8 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
             "live_ticks": len(live_ticks), "stake": trader.stake, "payout": trader.payout,
             "payout_source": state["payout_source"]})
         print("run finished, live ticks:", len(live_ticks), flush=True)
+    if not live_ticks:
+        raise SystemExit("no live ticks received: failing the run on purpose")
 
 
 def main():
