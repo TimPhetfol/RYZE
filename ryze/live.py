@@ -73,9 +73,13 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
                                     "style": "ticks", "subscribe": 1}))
                 ws.send(json.dumps({"proposal": 1, "amount": stake, "basis": "stake",
                                     "contract_type": "CALL", "currency": "USD",
-                                    "duration": 5, "duration_unit": "t", "symbol": symbol}))
+                                    "duration": 5, "duration_unit": "t", "underlying_symbol": symbol}))
                 backoff = 1
+                last_ping = time.time()
                 while time.time() < deadline:
+                    if time.time() - last_ping >= 30:
+                        ws.send(json.dumps({"ping": 1}))  # keeps the connection from going idle
+                        last_ping = time.time()
                     msg = json.loads(ws.recv())
                     if msg.get("error"):
                         print("api error:", msg["error"].get("code"), msg["error"].get("message"), flush=True)
