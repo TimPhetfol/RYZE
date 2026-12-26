@@ -1,18 +1,18 @@
 # RYZE paper-test results
 
-Updated 2026-12-26 13:40 UTC. Paper trades on real V75 (1s) ticks. No real money.
+Updated 2026-12-26 23:17 UTC. Paper trades on real V75 (1s) ticks. No real money.
 
-Data: 4 runs, 5.8 hours, 20803 live ticks, 0 voided trades (data gaps).
+Data: 5 runs, 11.5 hours, 41188 live ticks, 0 voided trades (data gaps).
 
 Break-even win rate at the payout used: **53.0%**.
 
 | Variant | Rules | Trades | Wins | Win rate | 95% range | Result per trade | Total | Per hour | Verdict |
 |---|---|---:|---:|---:|---|---:|---:|---:|---|
-| A | EMA 10/30 cross only | 586 | 299 | 51.0% | 47.0% to 55.1% | -0.0132 | -7.76 | 100.4 | Inconclusive: still within chance |
-| B | A + trend filter (EMA 30 vs EMA 100) | 269 | 149 | 55.4% | 49.4% to 61.2% | +0.0156 | +4.19 | 46.1 | Too early to say |
-| C | B + RSI filter (current v05b rules) | 269 | 149 | 55.4% | 49.4% to 61.2% | +0.0156 | +4.19 | 46.1 | Too early to say |
-| D | C + volatility expansion filter | 144 | 79 | 54.9% | 46.7% to 62.8% | +0.0121 | +1.74 | 24.7 | Too early to say |
-| E | C + strong trend gap filter | 120 | 63 | 52.5% | 43.6% to 61.2% | -0.0035 | -0.42 | 20.6 | Too early to say |
+| A | EMA 10/30 cross only | 1177 | 574 | 48.8% | 45.9% to 51.6% | -0.0281 | -33.11 | 102.3 | Below break-even: no edge |
+| B | A + trend filter (EMA 30 vs EMA 100) | 550 | 279 | 50.7% | 46.6% to 54.9% | -0.0152 | -8.36 | 47.8 | Inconclusive: still within chance |
+| C | B + RSI filter (current v05b rules) | 550 | 279 | 50.7% | 46.6% to 54.9% | -0.0152 | -8.36 | 47.8 | Inconclusive: still within chance |
+| D | C + volatility expansion filter | 292 | 152 | 52.1% | 46.3% to 57.7% | -0.0064 | -1.88 | 25.4 | Too early to say |
+| E | C + strong trend gap filter | 249 | 123 | 49.4% | 43.2% to 55.6% | -0.0240 | -5.97 | 21.7 | Too early to say |
 
 To confirm a true 56% win rate against break-even you need roughly 1741 trades per variant.
 A variant only counts as promising when the whole 95% range sits above break-even.
