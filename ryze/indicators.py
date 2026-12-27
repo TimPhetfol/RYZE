@@ -3,7 +3,8 @@ from collections import deque, namedtuple
 
 Snapshot = namedtuple(
     "Snapshot",
-    "n price fast slow trend rsi fast_prev slow_prev vol_fast vol_slow",
+    "n price fast slow trend rsi fast_prev slow_prev vol_fast vol_slow "
+    "rsi_prev p1 p2 p3 fast2 slow2 trend2 fast2_prev slow2_prev",
 )
 
 
@@ -53,13 +54,25 @@ class Indicators:
         self._vs = deque(maxlen=vol_slow)
         self._last = None
         self.n = 0
+        # slower set (30/90/300) for the slow-horizon variant
+        self.fast2, self.slow2, self.trend2 = Ema(30), Ema(90), Ema(300)
+        self._rsi_last = None
+        self._hist = deque(maxlen=3)   # the three previous prices
 
     def update(self, price):
         fast_prev, slow_prev = self.fast.v, self.slow.v
+        fast2_prev, slow2_prev = self.fast2.v, self.slow2.v
+        rsi_prev = self._rsi_last
+        prev = list(self._hist)[::-1] + [None] * 3   # most recent first
         fast = self.fast.update(price)
         slow = self.slow.update(price)
         trend = self.trend.update(price)
         rsi = self.rsi.update(price)
+        fast2 = self.fast2.update(price)
+        slow2 = self.slow2.update(price)
+        trend2 = self.trend2.update(price)
+        self._rsi_last = rsi
+        self._hist.append(price)
         if self._last is not None:
             r = abs(price / self._last - 1.0)
             self._vf.append(r)
@@ -68,4 +81,5 @@ class Indicators:
         self.n += 1
         vf = sum(self._vf) / self._vf.maxlen if len(self._vf) == self._vf.maxlen else None
         vs = sum(self._vs) / self._vs.maxlen if len(self._vs) == self._vs.maxlen else None
-        return Snapshot(self.n, price, fast, slow, trend, rsi, fast_prev, slow_prev, vf, vs)
+        return Snapshot(self.n, price, fast, slow, trend, rsi, fast_prev, slow_prev, vf, vs,
+                        rsi_prev, prev[0], prev[1], prev[2], fast2, slow2, trend2, fast2_prev, slow2_prev)
