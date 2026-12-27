@@ -42,9 +42,10 @@ def _on_signal(signum, frame):
 def run(minutes, symbol, app_id, stake, payout, data_dir):
     import websocket  # imported here so the unit tests do not need it
 
-    os.makedirs(os.path.join(data_dir, "ticks"), exist_ok=True)
+    for sub in ("ticks", "trades", "runs"):
+        os.makedirs(os.path.join(data_dir, sub), exist_ok=True)
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    trades_path = os.path.join(data_dir, "trades.csv")
+    trades_path = os.path.join(data_dir, "trades", run_id + ".csv")
     state = {"payout_source": "config"}
 
     def on_trade(t):
@@ -123,7 +124,7 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
                 f.write("epoch,price\n")
                 for e, p in live_ticks:
                     f.write("%d,%s\n" % (e, p))
-        _append(os.path.join(data_dir, "runs.csv"), RUN_FIELDS, {
+        _append(os.path.join(data_dir, "runs", run_id + ".csv"), RUN_FIELDS, {
             "run_id": run_id, "start_epoch": int(start), "end_epoch": int(time.time()),
             "live_ticks": len(live_ticks), "stake": trader.stake, "payout": trader.payout,
             "payout_source": state["payout_source"]})

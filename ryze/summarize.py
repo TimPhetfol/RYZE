@@ -3,6 +3,7 @@
 Usage: python -m ryze.summarize
 """
 import csv
+import glob
 import os
 from datetime import datetime, timezone
 
@@ -17,6 +18,40 @@ def _rows(path):
         return list(csv.DictReader(f))
 
 
+def _load(data_dir, legacy, folder):
+    """Older runs wrote one shared file; newer runs write one file each."""
+    rows = _rows(os.path.join(data_dir, legacy))
+    for path in sorted(glob.glob(os.path.join(data_dir, folder, "*.csv"))):
+        rows += _rows(path)
+    return rows
+
+
+def _union_hours(runs):
+    spans = sorted((int(r["start_epoch"]), int(r["end_epoch"])) for r in runs)
+    total, cur_s, cur_e = 0, None, None
+    for a, b in spans:
+        if cur_e is None or a > cur_e:
+            if cur_e is not None:
+                total += cur_e - cur_s
+            cur_s, cur_e = a, b
+        else:
+            cur_e = max(cur_e, b)
+    if cur_e is not None:
+        total += cur_e - cur_s
+    return total / 3600.0
+
+
+def _dedupe(trades):
+    """If two runs ever overlap in time they see the same ticks, so count each signal once."""
+    seen, out = set(), []
+    for t in trades:
+        key = (t["variant"], t["signal_epoch"])
+        if key not in seen:
+            seen.add(key)
+            out.append(t)
+    return out
+
+
 def verdict(n, lo, hi, be):
     if n < 300:
         return "Too early to say"
@@ -28,9 +63,9 @@ def verdict(n, lo, hi, be):
 
 
 def build(data_dir="data"):
-    trades = _rows(os.path.join(data_dir, "trades.csv"))
-    runs = _rows(os.path.join(data_dir, "runs.csv"))
-    hours = sum(max(0, int(r["end_epoch"]) - int(r["start_epoch"])) for r in runs) / 3600.0
+    trades = _dedupe(_load(data_dir, "trades.csv", "trades"))
+    runs = _load(data_dir, "runs.csv", "runs")
+    hours = _union_hours(runs)
     ticks = sum(int(r["live_ticks"]) for r in runs)
     voids = sum(1 for t in trades if t["result"] == "void")
     lines = ["# RYZE paper-test results", "",
