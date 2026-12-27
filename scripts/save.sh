@@ -3,6 +3,7 @@
 # so rebasing never conflicts. RESULTS.md is rebuilt from all data and is never merged.
 git config user.name "ryze-paper-test"
 git config user.email "ryze-paper-test@users.noreply.github.com"
+git checkout -q -- RESULTS.md 2>/dev/null || true   # rebuilt below; an edited copy blocks the rebase
 git add data
 git diff --cached --quiet || git commit -q -m "paper-test data"
 for i in 1 2 3 4 5 6; do
