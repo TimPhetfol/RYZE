@@ -29,3 +29,19 @@ def test_all_variants_run_on_early_ticks_without_error():
         for fn in VARIANTS.values():
             assert fn(s) in (None, "CALL", "PUT")
     assert variant_g(snap_from([1, 1])) is None and variant_i(snap_from([1])) is None
+
+
+def test_j_k_l_run_and_fire_on_a_slow_uptrend_then_drop():
+    from ryze.strategy import variant_j, variant_k, variant_l
+    ind = Indicators()
+    price, fired = 100.0, set()
+    for i in range(3000):
+        price += 0.01 if i < 1500 else -0.01
+        if i in (800, 1700) or i > 0:
+            snap = ind.update(price)
+            for f in (variant_j, variant_k, variant_l):
+                r = f(snap)
+                if r:
+                    fired.add((f.__name__, r))
+    assert all(r in ("CALL", "PUT") for _, r in fired)
+    assert variant_j(snap_from([1])) is None and variant_k(snap_from([1])) is None

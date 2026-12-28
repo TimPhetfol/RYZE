@@ -30,6 +30,6 @@ Scheduled runs (every 6 hours) only start when the repo is **public**, because p
 - Real money is never used by this repo.
 
 ## Rule sets and the fair-testing rule
-A to E started on 26 Dec 2026. F to I were added on 27 Dec 2026 and only have data from then on (see `ryze/strategy.py`).
+A to E started on 26 Dec 2026. F to I were added on 27 Dec 2026 and J to L on 28 Dec 2026. Each only has data from its start date on (see `ryze/strategy.py`).
 With nine rule sets, one of them can look good by luck. So a "promising" result is never final: it has to hold on fresh data the rule set has never seen before anything else is done with it.
 Rules are not tweaked to fit past results. A changed rule gets a new letter and starts from zero trades.
