@@ -1,25 +1,25 @@
 # RYZE paper-test results
 
-Updated 2026-12-29 07:25 UTC. Paper trades on real V75 (1s) ticks. No real money.
+Updated 2026-12-29 20:34 UTC. Paper trades on real V75 (1s) ticks. No real money.
 
-Data: 10 runs, 39.8 hours, 143105 live ticks, 0 voided trades (data gaps).
+Data: 11 runs, 45.5 hours, 163489 live ticks, 0 voided trades (data gaps).
 
 Break-even win rate at the payout used: **53.0%**.
 
 | Variant | Rules | Trades | Wins | Win rate | 95% range | Result per trade | Total | Per hour | Verdict |
 |---|---|---:|---:|---:|---|---:|---:|---:|---|
-| A | EMA 10/30 cross only | 4123 | 2051 | 49.7% | 48.2% to 51.3% | -0.0217 | -89.39 | 103.5 | Below break-even: no edge |
-| B | A + trend filter (EMA 30 vs EMA 100) | 1873 | 945 | 50.5% | 48.2% to 52.7% | -0.0170 | -31.85 | 47.0 | Below break-even: no edge |
-| C | B + RSI filter (current v05b rules) | 1873 | 945 | 50.5% | 48.2% to 52.7% | -0.0170 | -31.85 | 47.0 | Below break-even: no edge |
-| D | C + volatility expansion filter | 931 | 469 | 50.4% | 47.2% to 53.6% | -0.0175 | -16.31 | 23.4 | Inconclusive: still within chance |
-| E | C + strong trend gap filter | 864 | 429 | 49.7% | 46.3% to 53.0% | -0.0223 | -19.26 | 21.7 | Below break-even: no edge |
-| F | D + E together (tightest filter) | 297 | 144 | 48.5% | 42.9% to 54.2% | -0.0300 | -8.91 | 7.5 | Too early to say |
-| G | C + last 3 ticks confirm direction | 491 | 250 | 50.9% | 46.5% to 55.3% | -0.0140 | -6.85 | 12.3 | Inconclusive: still within chance |
-| H | Opposite idea: fade RSI extremes (20/80) | 236 | 128 | 54.2% | 47.9% to 60.5% | +0.0080 | +1.88 | 5.9 | Too early to say |
-| I | C on a slower horizon (EMA 30/90/300) | 396 | 215 | 54.3% | 49.4% to 59.1% | +0.0083 | +3.30 | 9.9 | Inconclusive: still within chance |
-| J | I's logic, a bit faster (EMA 20/60/200) | 240 | 118 | 49.2% | 42.9% to 55.5% | -0.0255 | -6.12 | 6.0 | Too early to say |
-| K | I's logic, slower (EMA 50/150/500) | 77 | 40 | 51.9% | 41.0% to 62.7% | -0.0071 | -0.55 | 1.9 | Too early to say |
-| L | I + wide trend gap only (gap over 0.03% of price) | 89 | 40 | 44.9% | 35.0% to 55.3% | -0.0534 | -4.75 | 2.2 | Too early to say |
+| A | EMA 10/30 cross only | 4684 | 2326 | 49.7% | 48.2% to 51.1% | -0.0223 | -104.24 | 102.9 | Below break-even: no edge |
+| B | A + trend filter (EMA 30 vs EMA 100) | 2143 | 1076 | 50.2% | 48.1% to 52.3% | -0.0186 | -39.89 | 47.1 | Below break-even: no edge |
+| C | B + RSI filter (current v05b rules) | 2143 | 1076 | 50.2% | 48.1% to 52.3% | -0.0186 | -39.89 | 47.1 | Below break-even: no edge |
+| D | C + volatility expansion filter | 1068 | 532 | 49.8% | 46.8% to 52.8% | -0.0212 | -22.68 | 23.5 | Below break-even: no edge |
+| E | C + strong trend gap filter | 984 | 485 | 49.3% | 46.2% to 52.4% | -0.0247 | -24.30 | 21.6 | Below break-even: no edge |
+| F | D + E together (tightest filter) | 361 | 174 | 48.2% | 43.1% to 53.3% | -0.0319 | -11.51 | 7.9 | Inconclusive: still within chance |
+| G | C + last 3 ticks confirm direction | 592 | 303 | 51.2% | 47.2% to 55.2% | -0.0122 | -7.22 | 13.0 | Inconclusive: still within chance |
+| H | Opposite idea: fade RSI extremes (20/80) | 285 | 153 | 53.7% | 47.9% to 59.4% | +0.0043 | +1.23 | 6.3 | Too early to say |
+| I | C on a slower horizon (EMA 30/90/300) | 485 | 262 | 54.0% | 49.6% to 58.4% | +0.0065 | +3.17 | 10.7 | Inconclusive: still within chance |
+| J | I's logic, a bit faster (EMA 20/60/200) | 379 | 177 | 46.7% | 41.7% to 51.7% | -0.0418 | -15.83 | 8.3 | Below break-even: no edge |
+| K | I's logic, slower (EMA 50/150/500) | 127 | 64 | 50.4% | 41.8% to 58.9% | -0.0174 | -2.21 | 2.8 | Too early to say |
+| L | I + wide trend gap only (gap over 0.03% of price) | 137 | 66 | 48.2% | 40.0% to 56.5% | -0.0320 | -4.39 | 3.0 | Too early to say |
 
 To confirm a true 56% win rate against break-even you need roughly 1741 trades per variant.
 A variant only counts as promising when the whole 95% range sits above break-even.
