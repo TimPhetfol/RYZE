@@ -124,7 +124,7 @@ def variant_l(s):
     return None
 
 
-VARIANTS = {
+ALL_VARIANTS = {
     "A": variant_a,
     "B": variant_b,
     "C": variant_c,
@@ -153,3 +153,14 @@ DESCRIPTIONS = {
     "K": "I's logic, slower (EMA 50/150/500)",
     "L": "I + wide trend gap only (gap over 0.03% of price)",
 }
+
+
+# Closed after a fair test: no edge. They stop collecting trades and their final results stay on the
+# results page. Their old trades are kept in data/ as evidence. Changing this set never edits a rule.
+RETIRED = {
+    "A": "closed 30 Dec 2026 at 5896 trades",
+    "B": "closed 30 Dec 2026 at 2702 trades",
+    "C": "closed 30 Dec 2026 at 2702 trades",
+}
+
+VARIANTS = {k: f for k, f in ALL_VARIANTS.items() if k not in RETIRED}

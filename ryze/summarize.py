@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timezone
 
 from .stats import wilson, breakeven, trades_needed
-from .strategy import DESCRIPTIONS
+from .strategy import DESCRIPTIONS, RETIRED
 
 
 def _rows(path):
@@ -89,8 +89,8 @@ def build(data_dir="data"):
         lo, hi = wilson(w, n)
         total = sum(float(x["profit"]) for x in t)
         lines.append("| %s | %s | %d | %d | %.1f%% | %.1f%% to %.1f%% | %+.4f | %+.2f | %.1f | %s |" % (
-            v, DESCRIPTIONS[v], n, w, 100.0 * w / n, 100 * lo, 100 * hi, total / n, total,
-            n / hours if hours else 0.0, verdict(n, lo, hi, be)))
+            v + (" (closed)" if v in RETIRED else ""), DESCRIPTIONS[v], n, w, 100.0 * w / n, 100 * lo,
+            100 * hi, total / n, total, n / hours if hours else 0.0, verdict(n, lo, hi, be)))
     lines += ["", "To confirm a true 56%% win rate against break-even you need roughly %d trades per variant." %
               round(trades_needed(be, 0.56)),
               "A variant only counts as promising when the whole 95% range sits above break-even."]

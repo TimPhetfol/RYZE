@@ -33,3 +33,5 @@ Scheduled runs (every 6 hours) only start when the repo is **public**, because p
 A to E started on 26 Dec 2026. F to I were added on 27 Dec 2026 and J to L on 28 Dec 2026. Each only has data from its start date on (see `ryze/strategy.py`).
 With nine rule sets, one of them can look good by luck. So a "promising" result is never final: it has to hold on fresh data the rule set has never seen before anything else is done with it.
 Rules are not tweaked to fit past results. A changed rule gets a new letter and starts from zero trades.
+
+**Closed rule sets:** A, B and C were closed on 30 Dec 2026 after 5,896, 2,702 and 2,702 trades with no edge. They no longer collect trades. Their final results stay on the results page and their old trades stay in `data/`.
