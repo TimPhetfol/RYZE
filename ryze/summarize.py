@@ -7,6 +7,7 @@ import glob
 import os
 from datetime import datetime, timezone
 
+from .rtrader import RVARIANTS
 from .stats import wilson, breakeven, trades_needed
 from .strategy import DESCRIPTIONS, RETIRED
 
@@ -94,7 +95,51 @@ def build(data_dir="data"):
     lines += ["", "To confirm a true 56%% win rate against break-even you need roughly %d trades per variant." %
               round(trades_needed(be, 0.56)),
               "A variant only counts as promising when the whole 95% range sits above break-even."]
+    lines += build_r(data_dir, hours)
     return "\n".join(lines) + "\n"
+
+
+def _mean_ci(rs):
+    n = len(rs)
+    m = sum(rs) / n
+    sd = (sum((x - m) ** 2 for x in rs) / (n - 1)) ** 0.5 if n > 1 else 0.0
+    h = 1.96 * sd / n ** 0.5
+    return m, m - h, m + h
+
+
+def r_verdict(n, lo, hi, cost=0.10):
+    if n < 100:
+        return "Too early to say"
+    if n < 300:
+        return "Too early to promote (need 300 trades)"
+    if lo > cost:
+        return "Promising: confirm on fresh data before trusting"
+    if hi < cost:
+        return "Below break-even: no edge"
+    return "Inconclusive: still within chance"
+
+
+def build_r(data_dir, hours):
+    """Second scoreboard: stop loss and take profit trades, measured in R (1R = the stop distance)."""
+    rows = _dedupe(_load(data_dir, "rtrades.csv", "rtrades"))
+    lines = ["", "## Stop loss and take profit trades (M to P)", "",
+             "Each trade risks 1R (1 ATR of the 1 minute candles) and targets 2R or 3R. Results are in R, "
+             "before costs, then after a 0.10R cost per trade (a guess for Deriv commission and slippage). "
+             "Random chance gives about 0R per trade, so the test is whether the average sits clearly above the cost.", "",
+             "| Variant | Rules | Trades | Win rate | Avg R | 95% range | Total R | Per hour | Verdict (0.10R cost) |",
+             "|---|---|---:|---:|---:|---|---:|---:|---|"]
+    for v, (_, rr, desc) in sorted(RVARIANTS.items()):
+        t = [x for x in rows if x["variant"] == v and x["result"] != "void"]
+        if not t:
+            lines.append("| %s | %s | 0 | | | | | | No data yet |" % (v, desc))
+            continue
+        rs = [float(x["r"]) for x in t]
+        m, lo, hi = _mean_ci(rs)
+        wins = sum(1 for x in rs if x > 0)
+        lines.append("| %s | %s | %d | %.1f%% | %+.3f | %+.3f to %+.3f | %+.1f | %.2f | %s |" % (
+            v, desc, len(rs), 100.0 * wins / len(rs), m, lo, hi, sum(rs), len(rs) / hours if hours else 0.0,
+            r_verdict(len(rs), lo, hi)))
+    return lines
 
 
 def main():

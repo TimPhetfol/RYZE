@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timezone
 
 from .papertrader import PaperTrader
+from .rtrader import RTrader
 
 WS_URLS = [
     "wss://api.derivws.com/trading/v1/options/ws/public",   # current public data feed, no login
@@ -19,6 +20,8 @@ WS_URLS = [
 ]
 TRADE_FIELDS = ["run_id", "variant", "direction", "signal_epoch", "entry_epoch", "entry_price",
                 "exit_epoch", "exit_price", "result", "stake", "payout", "profit"]
+RTRADE_FIELDS = ["run_id", "variant", "direction", "signal_epoch", "entry_epoch", "entry_price", "sl", "tp",
+                 "exit_epoch", "exit_price", "result", "risk", "r"]
 RUN_FIELDS = ["run_id", "start_epoch", "end_epoch", "live_ticks", "stake", "payout", "payout_source"]
 
 
@@ -42,10 +45,11 @@ def _on_signal(signum, frame):
 def run(minutes, symbol, app_id, stake, payout, data_dir):
     import websocket  # imported here so the unit tests do not need it
 
-    for sub in ("ticks", "trades", "runs"):
+    for sub in ("ticks", "trades", "rtrades", "runs"):
         os.makedirs(os.path.join(data_dir, sub), exist_ok=True)
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     trades_path = os.path.join(data_dir, "trades", run_id + ".csv")
+    rtrades_path = os.path.join(data_dir, "rtrades", run_id + ".csv")
     state = {"payout_source": "config"}
 
     def on_trade(t):
@@ -53,7 +57,13 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
         _append(trades_path, TRADE_FIELDS, t)
         print("trade", t["variant"], t["direction"], t["result"], t["profit"], flush=True)
 
+    def on_rtrade(t):
+        t = dict(t, run_id=run_id)
+        _append(rtrades_path, RTRADE_FIELDS, t)
+        print("rtrade", t["variant"], t["direction"], t["result"], t["r"], flush=True)
+
     trader = PaperTrader(stake=stake, payout=payout, on_trade=on_trade)
+    rtrader = RTrader(on_trade=on_rtrade)
     live_ticks = []
     start = time.time()
     deadline = start + minutes * 60
@@ -93,10 +103,12 @@ def run(minutes, symbol, app_id, stake, payout, data_dir):
                         h = msg["history"]
                         for e, p in zip(h["times"], h["prices"]):
                             trader.feed(int(e), float(p), trading=False)
+                            rtrader.feed(int(e), float(p), trading=False)
                         print("warm-up ticks:", len(h["times"]), flush=True)
                     elif kind == "tick":
                         e, p = int(msg["tick"]["epoch"]), float(msg["tick"]["quote"])
                         trader.feed(e, p, trading=True)
+                        rtrader.feed(e, p, trading=True)
                         live_ticks.append((e, p))
                     elif kind == "proposal":
                         pr = msg["proposal"]

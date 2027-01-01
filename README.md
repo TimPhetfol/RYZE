@@ -35,3 +35,13 @@ With nine rule sets, one of them can look good by luck. So a "promising" result 
 Rules are not tweaked to fit past results. A changed rule gets a new letter and starts from zero trades.
 
 **Closed rule sets:** A, B and C were closed on 30 Dec 2026 after 5,896, 2,702 and 2,702 trades with no edge. They no longer collect trades. Their final results stay on the results page and their old trades stay in `data/`.
+
+## Stop loss and take profit rule sets (M to P), added 1 Jan 2027
+The Rise/Fall rule sets (A to L) need 53% wins just to break even. M to P trade with a stop loss and a take profit on
+1 minute candles instead, so a win pays 2 or 3 times a loss and break-even is about 1 win in 3 (before costs).
+Everything is measured in R (1R = the distance to the stop loss). See `ryze/rtrader.py`.
+
+- M: 1 minute EMA 9/21 cross with the EMA 21/50 trend. N: RSI extreme fade (25/75). O: 20 candle breakout with trend. P: O with a 3R target.
+- Pass rule, written before any results: at 300 or more trades, the whole 95% range of the average R must sit above
+  +0.10R (a guess for costs). Below 100 trades there is no verdict. Rules are never edited once they have trades.
+- Random data gives about 0R per trade (tested), so any edge has to come from the rules, not the machinery.
