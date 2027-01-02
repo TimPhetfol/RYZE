@@ -34,7 +34,7 @@ A to E started on 26 Dec 2026. F to I were added on 27 Dec 2026 and J to L on 28
 With nine rule sets, one of them can look good by luck. So a "promising" result is never final: it has to hold on fresh data the rule set has never seen before anything else is done with it.
 Rules are not tweaked to fit past results. A changed rule gets a new letter and starts from zero trades.
 
-**Closed rule sets:** A, B and C were closed on 30 Dec 2026 after 5,896, 2,702 and 2,702 trades with no edge. D was closed on 1 Jan 2027 after 2,083 trades. They no longer collect trades. Their final results stay on the results page and their old trades stay in `data/`.
+**Closed rule sets:** A, B and C were closed on 30 Dec 2026 after 5,896, 2,702 and 2,702 trades with no edge. D was closed on 1 Jan 2027 after 2,083 trades and E on 2 Jan 2027 after 2,113. They no longer collect trades. Their final results stay on the results page and their old trades stay in `data/`.
 
 ## Stop loss and take profit rule sets (M to P), added 1 Jan 2027
 The Rise/Fall rule sets (A to L) need 53% wins just to break even. M to P trade with a stop loss and a take profit on

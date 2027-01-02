@@ -162,6 +162,7 @@ RETIRED = {
     "B": "closed 30 Dec 2026 at 2702 trades",
     "C": "closed 30 Dec 2026 at 2702 trades",
     "D": "closed 1 Jan 2027 at 2083 trades",
+    "E": "closed 2 Jan 2027 at 2113 trades",
 }
 
 VARIANTS = {k: f for k, f in ALL_VARIANTS.items() if k not in RETIRED}
